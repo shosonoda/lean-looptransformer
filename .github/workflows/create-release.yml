@@ -11,6 +11,9 @@ on:
 jobs:
   lean-release-tag:
     name: Add Lean release tag
+    # The action compares lean-toolchain before and after the push. The first push of a
+    # branch has no commit before it (an all-zero id), and the action fails on it.
+    if: github.event.before != '0000000000000000000000000000000000000000'
     runs-on: ubuntu-latest
     permissions:
       contents: write
