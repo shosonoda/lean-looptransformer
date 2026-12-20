@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comparator certificate</title>
+  <style>
+    :root { color-scheme: light dark; --fg: #1a1a1a; --bg: #ffffff; --muted: #666; --card: #f5f5f7; --accent: #2a6fdb; --ok: #1a7f37; }
+    @media (prefers-color-scheme: dark) { :root { --fg: #eee; --bg: #121212; --muted: #aaa; --card: #1e1e22; --accent: #7fb0ff; --ok: #57c76f; } }
+    body { margin: 0; padding: 0 16px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--fg); background: var(--bg); line-height: 1.5; }
+    main { max-width: 860px; margin: 0 auto; padding: 48px 0 64px; }
+    h1 { margin: 0 0 4px; font-size: 2rem; }
+    h2 { margin: 36px 0 12px; font-size: 1.3rem; }
+    #subtitle { margin: 0 0 32px; color: var(--muted); }
+    a { color: var(--accent); }
+    p.nav a { font-weight: 600; text-decoration: none; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
+    pre { padding: 14px 18px; border-radius: 10px; background: var(--card); overflow-x: auto; font-size: 0.9rem; line-height: 1.45; }
+    .result { padding: 16px 20px; border-radius: 10px; background: var(--card); }
+    .result .ok { color: var(--ok); font-weight: 700; }
+    .result .pending { color: var(--muted); font-weight: 700; }
+    .result dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 12px 0 0; }
+    .result dt { color: var(--muted); }
+    .result dd { margin: 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--card); vertical-align: top; }
+    th { background: var(--card); }
+    .scroll { overflow-x: auto; }
+    footer { margin-top: 40px; color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Comparator certificate</h1>
+    <p id="subtitle"><span id="title">One Map, Many Moves: Why a Looped Transformer Can Solve Sudoku by Iterating a Single Function</span> &middot; <span id="author">shosonoda</span></p>
+    <p class="nav"><a href="./">&larr; Project page</a> &middot; <a href="blueprint/">Blueprint</a> &middot; <a href="https://github.com/shosonoda/lean-looptransformer/tree/main/comparator">comparator/ on GitHub</a></p>
+
+    <!-- Update this block after each run of ./script/verify.sh on Linux (sandboxed; e.g. the
+         "Verify" GitHub workflow): replace the "pending" line by
+           <p class="ok">All four steps passed: lake build, leanchecker, lake check, lake comparator</p>
+         fill in the date, the commit and the number of theorems, and paste the
+         "Verification summary" printed at the end of the run (also in .lake/verify.log).
+         Record a run with --no-sandbox or --local as such: it is a weaker result. -->
+    <h2>Latest verification result</h2>
+    <div class="result">
+      <p class="ok">All four steps passed: lake build, leanchecker, lake check, lake comparator</p>
+      <dl>
+        <dt>Date</dt><dd>2026-12-20</dd>
+        <dt>Commit</dt><dd><code>e0d4565</code> of the development repository, which is not public; the Lean sources, <code>comparator.json</code> and the Lake files of this repository are those of that commit (checked by the publishing script)</dd>
+        <dt>Theorems checked</dt><dd>77 (all of <code>comparator.json</code>)</dd>
+        <dt>Permitted axioms</dt><dd><code>propext</code>, <code>Quot.sound</code>, <code>Classical.choice</code></dd>
+        <dt>Toolchain</dt><dd>Lean <code>v4.35.0</code>, Mathlib <code>v4.35.0</code>; sandbox: bubblewrap (Linux)</dd>
+      </dl>
+    </div>
+    <p>An earlier run on the statements before they were generalized (45 theorems) passed the same four steps.</p>
+    <p>Summary printed by <code>./script/verify.sh</code> (Linux compute node, bubblewrap sandbox):</p>
+<pre>==> Verification summary
+  date                2026-12-20
+  commit              e0d4565
+  toolchain           Lean v4.35.0
+  sandbox             bwrap
+  1. lake build       ok (4 s); declarations using `sorry`: 0
+  2. leanchecker      ok (12 s)
+  3. lake check       ok (3062 s)
+  4. lake comparator  ok (53 s)
+==> Every requested step passed.</pre>
+
+    <h2>What Comparator certifies</h2>
+    <p><code>lake comparator</code> (the <a href="https://github.com/leanprover/comparator">Comparator</a>
+    judge, part of Lean since 4.35) takes a <em>challenge</em>
+    (theorem statements with the proofs replaced by <code>sorry</code>) and a <em>solution</em>
+    (the same statements with proofs), builds and exports both environments inside a
+    <a href="https://github.com/containers/bubblewrap">bubblewrap</a> sandbox with the toolchain's own
+    exporter and checks, for every theorem listed in the configuration, that:</p>
+    <ul>
+      <li><strong>Statement equality.</strong> The theorem's type in the solution is identical to its type in
+        the challenge, and every constant occurring in the statement is identical in both environments
+        (definitions cannot be silently changed to make the theorem easier).</li>
+      <li><strong>Permitted axioms.</strong> The proof depends on no axiom outside the permitted list
+        (<code>propext</code>, <code>Quot.sound</code>, <code>Classical.choice</code>); in particular
+        no <code>sorryAx</code> and no project-specific axiom.</li>
+      <li><strong>Kernel replay.</strong> Lean's default kernel re-checks the exported solution independently
+        of the elaborator, in a separate process, so the certificate does not rely on tactics or on
+        <code>lake build</code> alone. With <code>--paranoid</code> the independent checkers bundled with Lean
+        (<code>lean4lean</code>, <code>nanoda</code>, <code>con-leche</code>, <code>con-ron</code>,
+        <code>leanchecker-paranoid</code>) must accept it as well.</li>
+    </ul>
+    <p>In addition, <code>lake check</code> exports the whole library together with everything it imports,
+    replays it through the kernel and fails on any <code>sorry</code> or non-standard axiom. Declarations are
+    never taken from the kernel-less development builds (<code>./script/fast.sh</code>, checked by nano-lean
+    only): those live in a separate build directory.</p>
+    <p>Everything in the import closure of the challenge is the trusted vocabulary of the certificate.
+    <code>comparator/Challenge.lean</code> imports only the six definition modules of the library
+    (<code>LoopTransformer.{Rules,Sudoku,Block,Chain,Reach,Local}.Defs</code>). The statements are the paper's theorems in their Lean form,
+    together with the more general forms that the library proves (77 theorems),
+    that is, with the corrections and generalizations described in the
+    <a href="https://github.com/shosonoda/lean-looptransformer#deviations-from-the-printed-manuscript">README</a>.</p>
+
+    <h2>Configuration</h2>
+    <p><code>comparator.json</code> lists the theorems of <code>LoopTransformer.Challenge</code>
+    (challenge module <code>Challenge</code>, solution module <code>Solution</code>; both are Lake libraries
+    with <code>srcDir = "comparator"</code>) and the three permitted axioms. Each challenge statement is copied
+    verbatim (binders, implicitness, hypothesis order, universe levels) from the library theorem; the
+    <code>open</code> lines of each section reproduce the context of the source module so that both files
+    elaborate to identical kernel terms.</p>
+    <p>Not included:</p>
+    <ul>
+      <li>The manuscript's remark before <code>thm:block</code> that the singles depth D<sub>s</sub>(x) and the
+        depth D of the family {E, H} differ by at most one. It is not provable as written and is replaced by two
+        theorems: the depth L of the one-rule family {&Phi;} is D<sub>s</sub>(x) or D<sub>s</sub>(x) + 1
+        (<code>thm_block_3_depth</code>), and L &le; D &le; 2L (<code>thm_block_3_depth_rules</code>).</li>
+      <li>The architecture-level reading of the construction. The block is formalized as an explicit real-valued
+        function built from softmax attention with one-hot positional codes and ReLU gadgets
+        (<code>LoopTransformer.Block.Defs</code>), not as an instance of a general transformer type. The width
+        bound O(N) and the precision of O(log N) bits are not stated; the condition on the attention scale is:
+        &beta; &ge; log(4&kappa;|C|) for a unit system with &kappa; kinds of units and |C| cells, which is
+        log(12N<sup>2</sup>) for Sudoku.</li>
+      <li>The remarks on uniform rates in Appendix A.3.</li>
+      <li>All experiments: the findings, tables and figures.</li>
+    </ul>
+
+    <!-- One row per theorem of comparator.json (same table as comparator/README.md). -->
+    <h2>Mapping: paper label &rarr; challenge theorem &rarr; library declaration</h2>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Paper statement</th><th><code>LoopTransformer.Challenge.</code></th><th>Library theorem (<code>LoopTransformer.</code>)</th><th>Module</th></tr></thead>
+      <tbody>
+      <tr><td><code>thm:order</code> (Sec. 3.1): (a) fair runs stabilize at the closure</td><td><code>thm_order_a</code></td><td><code>seqRun_eventually_eq_ruleClosure</code></td><td><code>Rules.Order</code></td></tr>
+      <tr><td><code>thm:order</code> (Sec. 3.1): (b) <code>E_j ⊆ Γ^j</code></td><td><code>thm_order_b</code></td><td><code>seqRun_subset_syncIter</code></td><td><code>Rules.Order</code></td></tr>
+      <tr><td><code>thm:order</code> (Sec. 3.1): (c) bound on the depth</td><td><code>thm_order_c</code></td><td><code>depth_le_ncard</code></td><td><code>Rules.Order</code></td></tr>
+      <tr><td><code>thm:order</code> (d) and sweeps (Sec. 3.1): (d) windows: <code>Γ^t ⊆ E_{n_t}</code></td><td><code>thm_order_d</code></td><td><code>syncIter_subset_seqRun_of_windows</code></td><td><code>Rules.Sweep</code></td></tr>
+      <tr><td><code>thm:order</code> (d) and sweeps (Sec. 3.1): (d) closure after <code>D(x)</code> windows</td><td><code>thm_order_d_closure</code></td><td><code>seqRun_eq_ruleClosure_of_windows</code></td><td><code>Rules.Sweep</code></td></tr>
+      <tr><td><code>thm:order</code> (d) and sweeps (Sec. 3.1): sweep: <code>Γ^t ⊆ Ψ^t ⊆ Γ^{mt}</code></td><td><code>thm_sweep_sandwich</code></td><td><code>syncIter_subset_sweep_iterate</code></td><td><code>Rules.Sweep</code></td></tr>
+      <tr><td><code>thm:order</code> (d) and sweeps (Sec. 3.1): sweep: <code>L ≤ D ≤ m L</code></td><td><code>thm_sweep_depth</code></td><td><code>depth_sweep</code></td><td><code>Rules.Sweep</code></td></tr>
+      <tr><td><code>thm:block</code>, parts 1 to 3 (Sec. 3.2): <code>𝖤</code> is a rule (Sec. 2.2)</td><td><code>lem_elim_rule</code></td><td><code>UnitSystem.elim_isRule</code></td><td><code>Sudoku.Rules</code></td></tr>
+      <tr><td><code>thm:block</code>, parts 1 to 3 (Sec. 3.2): <code>𝖧</code> is a rule (Sec. 2.2)</td><td><code>lem_hid_rule</code></td><td><code>UnitSystem.hid_isRule</code></td><td><code>Sudoku.Rules</code></td></tr>
+      <tr><td><code>thm:block</code>, parts 1 to 3 (Sec. 3.2): 1, sound and decreasing states</td><td><code>thm_block_1</code></td><td><code>UnitSystem.phi_iterate_sound</code></td><td><code>Sudoku.Rules</code></td></tr>
+      <tr><td><code>thm:block</code>, parts 1 to 3 (Sec. 3.2): 2, the chain of inclusions</td><td><code>thm_block_2</code></td><td><code>UnitSystem.phi_sandwich</code></td><td><code>Sudoku.Rules</code></td></tr>
+      <tr><td><code>thm:block</code>, parts 1 to 3 (Sec. 3.2): <code>Γ^t(G) ⊆ Φ^t(G) ⊆ Γ^{2t}(G)</code></td><td><code>lem_phi_sync</code></td><td><code>UnitSystem.syncIter_subset_phi_iterate</code></td><td><code>Sudoku.Rules</code></td></tr>
+      <tr><td><code>thm:block</code>, parts 1 to 3 (Sec. 3.2): 3, fixed point</td><td><code>thm_block_3a</code></td><td><code>UnitSystem.phi_fixed_point</code></td><td><code>Sudoku.Rules</code></td></tr>
+      <tr><td><code>thm:block</code>, parts 1 to 3 (Sec. 3.2): 3, confirmed cells</td><td><code>thm_block_3b</code></td><td><code>UnitSystem.confirmed_eq</code></td><td><code>Sudoku.Rules</code></td></tr>
+      <tr><td><code>thm:block</code>, parts 1 to 3 (Sec. 3.2): 3, puzzles closed by singles</td><td><code>thm_block_3c</code></td><td><code>UnitSystem.isLeast_decided_singlesDepth</code></td><td><code>Sudoku.Rules</code></td></tr>
+      <tr><td><code>thm:block</code>, parts 1 to 3 (Sec. 3.2): 3, general puzzles</td><td><code>thm_block_3d</code></td><td><code>UnitSystem.isLeast_stable_singlesDepth</code></td><td><code>Sudoku.Rules</code></td></tr>
+      <tr><td><code>thm:block</code>, part 3: loops and depth (Sec. 3.2): <code>L</code> is <code>D_s(x)</code> or <code>D_s(x) + 1</code></td><td><code>thm_block_3_depth</code></td><td><code>UnitSystem.depth_phi_eq</code></td><td><code>Sudoku.Depth</code></td></tr>
+      <tr><td><code>thm:block</code>, part 3: loops and depth (Sec. 3.2): <code>L ≤ D ≤ 2 L</code></td><td><code>thm_block_3_depth_rules</code></td><td><code>UnitSystem.depth_phi_le_depth_singlesRules</code></td><td><code>Sudoku.Depth</code></td></tr>
+      <tr><td><code>thm:block</code>, the construction (Appendix A.2): precision of one attention head</td><td><code>lem_attn_precision</code></td><td><code>UnitSystem.attn_precision</code></td><td><code>Block.Construction</code></td></tr>
+      <tr><td><code>thm:block</code>, the construction (Appendix A.2): the same, sharp constant</td><td><code>lem_attn_precision_sharp</code></td><td><code>UnitSystem.attn_precision_sharp</code></td><td><code>Block.Construction</code></td></tr>
+      <tr><td><code>thm:block</code>, the construction (Appendix A.2): attention 1 executes <code>𝖤</code> (no empty cell)</td><td><code>lem_elim_layer</code></td><td><code>UnitSystem.elimLayer_encode</code></td><td><code>Block.Construction</code></td></tr>
+      <tr><td><code>thm:block</code>, the construction (Appendix A.2): attention 2 executes <code>𝖧</code> (all states)</td><td><code>lem_hid_layer</code></td><td><code>UnitSystem.hidLayer_encode</code></td><td><code>Block.Construction</code></td></tr>
+      <tr><td><code>thm:block</code>, the construction (Appendix A.2): one loop executes <code>Φ</code> (no empty cell)</td><td><code>lem_block_encode</code></td><td><code>UnitSystem.block_encode</code></td><td><code>Block.Construction</code></td></tr>
+      <tr><td><code>thm:block</code>, the construction (Appendix A.2): the state of <code>F^t</code> is <code>Φ^t(G)</code></td><td><code>thm_block</code></td><td><code>UnitSystem.block_iterate</code></td><td><code>Block.Construction</code></td></tr>
+      <tr><td><code>thm:block</code>, the construction (Appendix A.2): the same until a cell is empty</td><td><code>thm_block_nonempty</code></td><td><code>UnitSystem.block_iterate_of_nonempty</code></td><td><code>Block.Construction</code></td></tr>
+      <tr><td><code>thm:block</code>, the construction (Appendix A.2): Sudoku, <code>β ≥ log (24 N²)</code></td><td><code>thm_block_sudoku</code></td><td><code>Grid.block_iterate</code></td><td><code>Block.Construction</code></td></tr>
+      <tr><td><code>thm:block</code>, the construction (Appendix A.2): Sudoku, <code>β ≥ log (12 N²)</code></td><td><code>thm_block_sudoku_sharp</code></td><td><code>Grid.block_iterate_sharp</code></td><td><code>Block.Construction</code></td></tr>
+      <tr><td><code>thm:block</code>, the construction (Appendix A.2): Latin squares, <code>β ≥ log (8 N²)</code></td><td><code>thm_block_latin</code></td><td><code>UnitSystem.latinSquare_block_iterate</code></td><td><code>Block.Construction</code></td></tr>
+      <tr><td><code>prop:potential</code> (Appendix A.3): tail of the hitting time</td><td><code>lem_hit_time_tail</code></td><td><code>measure_hitTime_gt</code></td><td><code>Chain.Potential</code></td></tr>
+      <tr><td><code>prop:potential</code> (Appendix A.3): (a)</td><td><code>prop_potential_a</code></td><td><code>tail_le_of_potential</code></td><td><code>Chain.Potential</code></td></tr>
+      <tr><td><code>prop:potential</code> (Appendix A.3): (a) from the drift alone</td><td><code>prop_potential_a_drift</code></td><td><code>tail_le_of_drift</code></td><td><code>Chain.Potential</code></td></tr>
+      <tr><td><code>prop:potential</code> (Appendix A.3): (b)</td><td><code>prop_potential_b</code></td><td><code>expMoment_isPotential</code></td><td><code>Chain.Potential</code></td></tr>
+      <tr><td><code>thm:reach</code> (a) and (b) (Sec. 4.1): (a) <code>Q_H</code> decreases</td><td><code>thm_reach_a_antitone</code></td><td><code>unsolvedFraction_antitone</code></td><td><code>Chain.Reach</code></td></tr>
+      <tr><td><code>thm:reach</code> (a) and (b) (Sec. 4.1): (a) <code>Q_H</code> converges to <code>Q_∞</code></td><td><code>thm_reach_a</code></td><td><code>unsolvedFraction_tendsto</code></td><td><code>Chain.Reach</code></td></tr>
+      <tr><td><code>thm:reach</code> (a) and (b) (Sec. 4.1): (b) the equivalence</td><td><code>thm_reach_b</code></td><td><code>reach_tfae</code></td><td><code>Chain.Reach</code></td></tr>
+      <tr><td><code>thm:reach</code> (a) and (b) (Sec. 4.1): finite visits</td><td><code>thm_reach_b_visits</code></td><td><code>reach_tfae_of_finite_visits</code></td><td><code>Chain.Reach</code></td></tr>
+      <tr><td><code>thm:reach</code> (a) and (b) (Sec. 4.1): countable: (ii)⇔(iii)</td><td><code>thm_reach_b_countable</code></td><td><code>hasGeometricTail_iff_hasPotential</code></td><td><code>Chain.Reach</code></td></tr>
+      <tr><td><code>thm:reach</code> (a) and (b) (Sec. 4.1): (ii)⇒(i)</td><td><code>thm_reach_b_countable_tail</code></td><td><code>measure_hitTime_lt_top_eq_one_of_hasGeometricTail</code></td><td><code>Chain.Reach</code></td></tr>
+      <tr><td><code>thm:reach</code> (a) and (b) (Sec. 4.1): (iii)⇒(i)</td><td><code>thm_reach_b_countable_potential</code></td><td><code>measure_hitTime_lt_top_eq_one_of_hasPotential</code></td><td><code>Chain.Reach</code></td></tr>
+      <tr><td><code>thm:reach</code> (a) and (b) (Sec. 4.1): not (i) ⇒ not (iii)</td><td><code>thm_reach_b_countable_no_potential</code></td><td><code>not_hasPotential_of_measure_pos</code></td><td><code>Chain.Reach</code></td></tr>
+      <tr><td><code>thm:reach</code> (a) and (b) (Sec. 4.1): (b) inputs without a potential</td><td><code>thm_reach_b_no_potential</code></td><td><code>not_hasPotential_iff</code></td><td><code>Chain.Reach</code></td></tr>
+      <tr><td><code>thm:reach</code> (a) and (b) (Sec. 4.1): finite visits</td><td><code>thm_reach_b_no_potential_visits</code></td><td><code>not_hasPotential_iff_of_finite_visits</code></td><td><code>Chain.Reach</code></td></tr>
+      <tr><td><code>thm:reach</code> (a) and (b) (Sec. 4.1): (b) the mass of these inputs</td><td><code>thm_reach_b_mass</code></td><td><code>measure_no_potential_eq</code></td><td><code>Chain.Reach</code></td></tr>
+      <tr><td><code>thm:reach</code> (a) and (b) (Sec. 4.1): finite visits</td><td><code>thm_reach_b_mass_visits</code></td><td><code>measure_no_potential_eq_of_finite_visits</code></td><td><code>Chain.Reach</code></td></tr>
+      <tr><td><code>thm:reach</code> (a) and (b) (Sec. 4.1): (b) <code>Q_∞</code> is at most this mass</td><td><code>thm_reach_b_le</code></td><td><code>unsolvedLimit_le_measure_pos</code></td><td><code>Chain.Reach</code></td></tr>
+      <tr><td><code>thm:reach</code> (a) and (b) (Sec. 4.1): (b) the case of equality</td><td><code>thm_reach_b_eq</code></td><td><code>unsolvedLimit_eq_measure_pos</code></td><td><code>Chain.Reach</code></td></tr>
+      <tr><td><code>thm:reach</code> (a) and (b) (Sec. 4.1): <code>Q_∞</code>, countable</td><td><code>thm_reach_b_plateau_countable</code></td><td><code>unsolvedLimit_le_measure_no_potential</code></td><td><code>Chain.Reach</code></td></tr>
+      <tr><td><code>thm:reach</code> (c) (Sec. 4.1): (c) <code>T_x = D(x)</code> on <code>𝒞_ℛ</code></td><td><code>thm_reach_c_solvable</code></td><td><code>propTime_eq_depth</code></td><td><code>Reach.Sound</code></td></tr>
+      <tr><td><code>thm:reach</code> (c) (Sec. 4.1): (c) <code>T_x = ∞</code> outside <code>𝒞_ℛ</code></td><td><code>thm_reach_c_unsolvable</code></td><td><code>propTime_eq_top</code></td><td><code>Reach.Sound</code></td></tr>
+      <tr><td><code>thm:reach</code> (c) (Sec. 4.1): (c) <code>SS_H</code> and <code>SS_∞</code></td><td><code>thm_reach_c_ss</code></td><td><code>solvability_eq</code></td><td><code>Reach.Sound</code></td></tr>
+      <tr><td><code>thm:reach</code> (c) (Sec. 4.1): (c) no potential outside</td><td><code>thm_reach_c_no_potential</code></td><td><code>not_hasPotential_of_not_solvable</code></td><td><code>Reach.Sound</code></td></tr>
+      <tr><td><code>thm:reach</code> (c) (Sec. 4.1): the same, any <code>F</code></td><td><code>thm_reach_c_no_potential_step</code></td><td><code>not_hasPotential_of_not_solvable_of_step</code></td><td><code>Reach.Sound</code></td></tr>
+      <tr><td><code>thm:reach</code> (c) (Sec. 4.1): (c) the potential on <code>𝒞_ℛ</code></td><td><code>thm_reach_c_potential</code></td><td><code>propPotential_isPotential</code></td><td><code>Reach.Sound</code></td></tr>
+      <tr><td><code>thm:reach</code> (c) (Sec. 4.1): the same, any <code>F</code></td><td><code>thm_reach_c_potential_step</code></td><td><code>propPotential_isPotential_of_step</code></td><td><code>Reach.Sound</code></td></tr>
+      <tr><td><code>thm:types</code> (Sec. 5.1): (a) gap</td><td><code>thm_types_a</code></td><td><code>LocalModel.unsolved_le_add_visits</code></td><td><code>Local.Coverage</code></td></tr>
+      <tr><td><code>thm:types</code> (Sec. 5.1): (a) the converse inequality</td><td><code>thm_types_a_converse</code></td><td><code>LocalModel.unsolved_ref_le_add_visits</code></td><td><code>Local.Coverage</code></td></tr>
+      <tr><td><code>thm:types</code> (Sec. 5.1): (b) learning on an easy distribution</td><td><code>thm_types_b</code></td><td><code>LocalModel.coverage</code></td><td><code>Local.Coverage</code></td></tr>
+      <tr><td><code>thm:types</code> (Sec. 5.1): (b) every type of <code>Σ_p</code> is observed</td><td><code>thm_types_b_observed</code></td><td><code>LocalModel.coverage_observed</code></td><td><code>Local.Coverage</code></td></tr>
+      <tr><td><code>thm:types</code> (Sec. 5.1): (c) transfer</td><td><code>thm_types_c</code></td><td><code>LocalModel.transfer</code></td><td><code>Local.Coverage</code></td></tr>
+      <tr><td><code>thm:types</code> (Sec. 5.1): (c) any set of covered types</td><td><code>thm_types_c_set</code></td><td><code>LocalModel.unsolved_le_add_visits_compl</code></td><td><code>Local.Coverage</code></td></tr>
+      <tr><td><code>thm:types</code> (Sec. 5.1): (b) and (c) combined</td><td><code>thm_types_bc</code></td><td><code>LocalModel.coverage_transfer</code></td><td><code>Local.Coverage</code></td></tr>
+      <tr><td><code>thm:types</code> (Sec. 5.1): (d) the training data coincide</td><td><code>thm_types_d_data</code></td><td><code>LocalModel.trainData_ae_eq</code></td><td><code>Local.Coverage</code></td></tr>
+      <tr><td><code>thm:types</code> (Sec. 5.1): the same, a set of types</td><td><code>thm_types_d_data_set</code></td><td><code>LocalModel.trainData_ae_eq_of_visits_null</code></td><td><code>Local.Coverage</code></td></tr>
+      <tr><td><code>thm:types</code> (Sec. 5.1): (d) lower bound</td><td><code>thm_types_d</code></td><td><code>LocalModel.uncovered_lower_bound</code></td><td><code>Local.Coverage</code></td></tr>
+      <tr><td><code>thm:types</code> (Sec. 5.1): (d) lower bound, sum form</td><td><code>thm_types_d_sum</code></td><td><code>LocalModel.uncovered_lower_bound_add</code></td><td><code>Local.Coverage</code></td></tr>
+      <tr><td><code>thm:tied</code> (Sec. 5.2): (a) the untied model fails</td><td><code>thm_tied_a</code></td><td><code>untied_fails</code></td><td><code>Local.Tied</code></td></tr>
+      <tr><td><code>thm:tied</code> (Sec. 5.2): (a) its unsolved fraction</td><td><code>thm_tied_a_mass</code></td><td><code>untied_unsolved_ge</code></td><td><code>Local.Tied</code></td></tr>
+      <tr><td><code>thm:tied</code> (Sec. 5.2): (a) one choice for all training sets</td><td><code>thm_tied_a_uniform</code></td><td><code>untied_fails_uniform</code></td><td><code>Local.Tied</code></td></tr>
+      <tr><td><code>thm:tied</code> (Sec. 5.2): (a) <code>Q_T = Q*_{min(T,K)}</code></td><td><code>thm_tied_a_uniform_mass</code></td><td><code>untied_unsolved_uniform</code></td><td><code>Local.Tied</code></td></tr>
+      <tr><td><code>thm:tied</code> (Sec. 5.2): (b) same success time</td><td><code>thm_tied_b</code></td><td><code>tied_succTime_eq</code></td><td><code>Local.Tied</code></td></tr>
+      <tr><td><code>thm:tied</code> (Sec. 5.2): (b) success after <code>D(x)</code> loops</td><td><code>thm_tied_b_depth</code></td><td><code>tied_succTime_eq_depth</code></td><td><code>Local.Tied</code></td></tr>
+      <tr><td><code>thm:tied</code> (Sec. 5.2): (b) same success time, horizon <code>H</code></td><td><code>thm_tied_b_horizon</code></td><td><code>tied_succTime_eq_of_le</code></td><td><code>Local.Tied</code></td></tr>
+      <tr><td><code>thm:tied</code> (Sec. 5.2): (b) depth, visited types</td><td><code>thm_tied_b_depth_horizon</code></td><td><code>tied_succTime_eq_depth_of_visits</code></td><td><code>Local.Tied</code></td></tr>
+      <tr><td><code>thm:tied</code> (Sec. 5.2): (b) population form</td><td><code>thm_tied_b_mass</code></td><td><code>tied_measure_succTime_ne_le</code></td><td><code>Local.Tied</code></td></tr>
+      <tr><td><code>thm:tied</code> (Sec. 5.2): (b) depth, population form</td><td><code>thm_tied_b_depth_mass</code></td><td><code>tied_measure_succTime_ne_depth_le</code></td><td><code>Local.Tied</code></td></tr>
+      <tr><td><code>thm:tied</code> (Sec. 5.2): (b) with <code>thm:types</code> (b)</td><td><code>thm_tied_b_coverage</code></td><td><code>tied_coverage_depth</code></td><td><code>Local.Tied</code></td></tr>
+      <tr><td>The chain model is not vacuous (setting of Sec. 4.1): Markov chains exist</td><td><code>lem_chain_exists</code></td><td><code>exists_isMarkovChain</code></td><td><code>Chain.Exists</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h2>How to reproduce</h2>
+<pre>git clone https://github.com/shosonoda/lean-looptransformer.git
+cd lean-looptransformer
+lake exe cache get &amp;&amp; lake build
+
+# Linux, with bubblewrap installed (sudo apt-get install bubblewrap); nothing else to install:
+lake comparator        # exit code 0: every theorem of comparator.json is accepted
+lake check             # whole library: kernel replay, standard axioms only
+
+./script/verify.sh     # all of the above, preceded by lake build and a leanchecker replay</pre>
+    <p><code>lake comparator</code> and <code>lake check</code> ship with Lean (4.35 or newer), together with
+    the exporter and the checkers. They run the judged code in a bubblewrap sandbox, which exists on Linux only;
+    on macOS, <code>./script/verify.sh --local</code> runs the part that needs no sandbox (build with the kernel
+    and <code>leanchecker</code> replay). <code>--paranoid</code> adds the external checkers.
+    With <code>import Mathlib</code>, <code>lake check</code> replays all of Mathlib and takes a while.</p>
+
+    <footer>Certificate produced with <code>lake comparator</code> and <code>lake check</code>; see
+    <code>comparator/README.md</code> in the repository for maintenance notes.</footer>
+  </main>
+</body>
+</html>

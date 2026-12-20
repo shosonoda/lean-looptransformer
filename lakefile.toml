@@ -1,0 +1,41 @@
+name = "loop-transformer"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["LoopTransformer"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+weak.linter.style.header = false # no copyright header required
+
+[[require]]
+name = "LeanArchitect"
+git = "https://github.com/hanwenzhu/LeanArchitect.git"
+rev = "v4.35.0"
+
+[[require]]
+name = "checkdecls"
+git = "https://github.com/PatrickMassot/checkdecls.git"
+rev = "master"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "LoopTransformer"
+
+# `lake comparator` (Lean >= 4.35): the challenge states the paper's theorems with
+# `sorry`, the solution proves them from the library; comparator.json names the
+# theorems and the permitted axioms. Build with `lake build Challenge Solution`;
+# judge with ./script/comparator.sh or ./script/verify.sh.
+[[lean_lib]]
+name = "Challenge"
+srcDir = "comparator"
+
+[[lean_lib]]
+name = "Solution"
+srcDir = "comparator"

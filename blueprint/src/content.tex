@@ -1,0 +1,64 @@
+% In this file you should put the actual content of the blueprint.
+% It will be used both by the web and the print version.
+% It should *not* include the \begin{document}
+%
+% If you want to split the blueprint content into several files then
+% the current file can be a simple sequence of \input. Otherwise It
+% can start with a \section or \chapter for instance.
+
+% Load the nodes extracted by LeanArchitect (`lake build :blueprint`).
+% This makes `\inputleanmodule` and `\inputleannode` available.
+\input{../../.lake/build/blueprint/library/LoopTransformer}
+
+\chapter{Introduction}
+
+This blueprint accompanies the paper \emph{One Map, Many Moves: Why a Looped Transformer
+Can Solve Sudoku by Iterating a Single Function}. It is generated from the
+\texttt{@[blueprint]} annotations of the Lean library \texttt{LoopTransformer}; the
+chapters follow the sections of the paper, and the labels are the labels of the paper
+(\texttt{thm:order}, \texttt{thm:block}, \texttt{thm:reach}, \texttt{prop:potential},
+\texttt{thm:types}, \texttt{thm:tied}), with a suffix for the parts of a theorem.
+
+\chapter{Setting: rules, closure and depth}
+
+\inputleanmodule{LoopTransformer.Rules.Defs}
+\inputleanmodule{LoopTransformer.Sudoku.Defs}
+\inputleanmodule{LoopTransformer.Sudoku.Standard}
+
+\chapter{One map suffices}
+
+\section{Order independence}
+\inputleanmodule{LoopTransformer.Rules.Order}
+\inputleanmodule{LoopTransformer.Rules.Sweep}
+
+\section{Singles propagation on Sudoku}
+\inputleanmodule{LoopTransformer.Sudoku.Rules}
+\inputleanmodule{LoopTransformer.Sudoku.Depth}
+
+\section{A weight-tied block for singles propagation}
+\inputleanmodule{LoopTransformer.Block.Defs}
+\inputleanmodule{LoopTransformer.Block.Construction}
+
+\chapter{Decomposing the loop--accuracy curve}
+
+\section{Reach and potential}
+\inputleanmodule{LoopTransformer.Chain.Defs}
+\inputleanmodule{LoopTransformer.Chain.Potential}
+\inputleanmodule{LoopTransformer.Chain.Reach}
+\inputleanmodule{LoopTransformer.Chain.Exists}
+
+\section{Sound propagation models}
+\inputleanmodule{LoopTransformer.Reach.Defs}
+\inputleanmodule{LoopTransformer.Reach.Sound}
+
+\chapter{Easy-to-hard generalization and weight tying}
+
+\section{A model of local rules}
+\inputleanmodule{LoopTransformer.Local.Defs}
+
+\section{Coverage of types}
+\inputleanmodule{LoopTransformer.ToMathlib.IIDCover}
+\inputleanmodule{LoopTransformer.Local.Coverage}
+
+\section{Tied versus untied weights}
+\inputleanmodule{LoopTransformer.Local.Tied}

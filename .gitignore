@@ -1,0 +1,31 @@
+## Lake
+/.lake
+/.cache
+
+## Generated blueprint / site
+/site
+/blueprint/web
+/blueprint/print
+/blueprint/lean_decls
+/blueprint/src/web.paux
+/blueprint/src/web.bbl
+
+## TeX
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+
+## OS / editors
+.DS_Store
+
+## Reference texts (papers, notes; not distributed)
+/00data
+
+## Account details, keys, fetched job logs (never committed)
+localdata/*

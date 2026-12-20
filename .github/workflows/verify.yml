@@ -1,0 +1,65 @@
+name: Verify
+
+# Official verification on Linux, where the bubblewrap sandbox of `lake check` and
+# `lake comparator` exists (it does not on macOS). ./script/verify.sh rebuilds the library
+# with Lean's kernel, replays it with leanchecker, runs `lake check` (whole-library kernel
+# replay, standard axioms only; it fails while a `sorry` remains) and `lake comparator`
+# (comparator.json). Start it by hand at a milestone; the summary at the end of the log
+# (also uploaded as an artifact) is what to record on home_page/comparator.html.
+#
+# This workflow had not been run on GitHub's runners when the template was written.
+# On the first run, check (1) that bubblewrap may create user namespaces (the sysctl
+# below) and (2) the time and memory of `lake check`: with `import Mathlib` it exports
+# and replays all of Mathlib on one core. Measured elsewhere with Lean 4.35.0 on the
+# template as it is: 34 minutes and 16 to 22 GB on an Apple-silicon laptop, 51 minutes
+# and about 40 GB on an aarch64 Linux node with 64 KiB pages (sandboxed with bubblewrap
+# there). A standard runner may not have enough memory: use a larger or self-hosted one.
+
+on:
+  workflow_dispatch:
+    inputs:
+      paranoid:
+        description: "Also run the external checkers bundled with Lean (--paranoid)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+
+      # Installs the toolchain, fetches the Mathlib cache and builds the default targets.
+      - name: Build project
+        uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: true
+
+      - name: Install bubblewrap
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q bubblewrap
+          # Ubuntu 24.04 restricts unprivileged user namespaces, which bubblewrap needs.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - name: Verify (lake build, leanchecker, lake check, lake comparator)
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"
+          ./script/verify.sh ${{ inputs.paranoid && '--paranoid' || '' }}
+
+      - name: Upload the verification log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-log
+          path: .lake/verify.log
+          include-hidden-files: true
+          if-no-files-found: warn
