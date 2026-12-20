@@ -70,6 +70,14 @@ jobs:
           cp -R blueprint/web site/blueprint
           touch site/.nojekyll
 
+      # The "Lean" links of the blueprint point to docs/find/, which forwards to the
+      # declaration in the source code of this commit (home_page/docs/find/index.html).
+      - name: Index the declarations for the Lean links
+        run: |
+          ~/.elan/bin/lake build :blueprintJson
+          python script/decl-index.py site/docs/find/decls.json --check blueprint/lean_decls \
+            --source-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_SHA"
+
       # The PDF is not built here; keep the one last published from a local
       # build (./script/publish-page.sh pushes it to the gh-pages branch).
       - name: Reuse the published PDF, if any

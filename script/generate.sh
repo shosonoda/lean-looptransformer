@@ -15,6 +15,8 @@
 #   blueprint/web/           web version of the blueprint
 #   blueprint/print/         PDF version of the blueprint
 #   site/                    home page + blueprint, ready for ./script/publish-page.sh
+#   site/docs/find/          the target of the blueprint's "Lean" links: forwards to the
+#                            declaration in the source code (index: script/decl-index.py)
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib.sh
@@ -34,6 +36,7 @@ done
 
 require_cmd lake "Install elan: https://github.com/leanprover/elan"
 require_cmd leanblueprint "Install it with: pip install leanblueprint"
+require_cmd python3
 
 LIB="$(project_lib_name)"
 [ -n "$LIB" ] || die "could not read the library name from lakefile.toml"
@@ -51,6 +54,10 @@ info "Extracting the blueprint (lake build :blueprint)"
 lake build :blueprint
 LIB_TEX=".lake/build/blueprint/library/$LIB.tex"
 [ -f "$LIB_TEX" ] || die "expected $LIB_TEX to be generated; is '$LIB' the library name in lakefile.toml?"
+
+# Positions of the declarations, for the "Lean" links of the web version (see below).
+info "Extracting the positions of the declarations (lake build :blueprintJson)"
+lake build :blueprintJson
 
 # leanblueprint looks for the Lean project at the top level of the git repository. When the
 # project lives in a subdirectory (the development repository keeps it in lean/), run the
@@ -103,6 +110,11 @@ if [ "$WITH_PDF" = 1 ] && [ -f blueprint/print/print.pdf ]; then
   cp blueprint/print/print.pdf "$SITE/blueprint.pdf"
 fi
 touch "$SITE/.nojekyll"
+
+# The web version links every declaration to docs/find/#doc/<Name>, the address of doc-gen4's
+# API documentation, which is not built. home_page/docs/find/index.html stands in for it and
+# forwards to the declaration in the source code, using this index.
+python3 "$SCRIPT_DIR/decl-index.py" "$SITE/docs/find/decls.json" --check blueprint/lean_decls
 
 ok "Blueprint generated in site/ (open site/index.html, or use --serve)"
 
